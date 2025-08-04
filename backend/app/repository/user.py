@@ -26,7 +26,7 @@ class UserRepository:
     
     def create_user(self, user_data: UserCreate) -> User:
         try:
-            user_dict = user_data.dict()            
+            user_dict = user_data.model_dump()            
             # Hash the password before storing
             user_dict['password'] = self._hash_password(user_dict['password'])
             
@@ -80,7 +80,7 @@ class UserRepository:
             if not db_user:
                 return None
             
-            update_data = user_data.dict(exclude_unset=True)
+            update_data = user_data.model_dump(exclude_unset=True)
             
             # Hash password if it's being updated
             if 'password' in update_data:

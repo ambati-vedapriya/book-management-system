@@ -24,12 +24,12 @@ class UserService:
             raise ValueError("Email already exists")
         
         user = self.repository.create_user(user_data)
-        return UserResponse.model_validate
+        return UserResponse.model_validate(user)
     
     def get_user(self, user_id: int) -> Optional[UserResponse]:
         user = self.repository.get_user_by_id(user_id)
         if user:
-            return UserResponse.model_validate
+            return UserResponse.model_validate(user)
         return None
     
     def get_user_by_username(self, username: str) -> Optional[UserResponse]:
@@ -40,7 +40,7 @@ class UserService:
     
     def get_all_users(self, skip: int = 0, limit: int = 100) -> List[UserResponse]:
         users = self.repository.get_users(skip=skip, limit=limit)
-        return [UserResponse.model_validateer in users]
+        return [UserResponse.model_validate(user) for user in users]
     
     def update_user(self, user_id: int, user_data: UserUpdate) -> Optional[UserResponse]:   
     # Check if user exists

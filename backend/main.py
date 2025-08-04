@@ -35,8 +35,8 @@ app.add_middleware(
 setup_exception_handlers(app)
 
 # Include routers
-app.include_router(book.router, prefix="/api/v1")
-app.include_router(user.router, prefix="/api/v1")
+app.include_router(book.router, prefix="/v1")
+app.include_router(user.router, prefix="/v1")
 
 @app.on_event("startup")
 async def startup_event():

@@ -16,7 +16,8 @@ class BookService:
     def  create_book(self,book_data:BookCreate)-> BookResponse:
         book=self.repository.create_book(book_data)
 
-# model_validate method provided by BaseModel that takes an object (e.g., a dictionary or an ORM instance) and validates it against the Pydantic model definition.        return BookResponse.model_validate(book)
+        # Use model_validate for Pydantic v2 compatibility
+        return BookResponse.model_validate(book)
     
     def get_book(self, book_id: int) -> Optional[BookResponse]:
         book = self.repository.get_book_by_id(book_id)

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Enum
+from sqlalchemy import Column, Integer, String, DateTime, Enum,Boolean
 from sqlalchemy.sql import func
 from app.config.base import Base
 import enum

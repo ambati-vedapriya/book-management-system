@@ -13,7 +13,7 @@ class BookRepository:
     
     def create_book(self,book_data:BookCreate)->Book:
         try:
-            db_book=Book(**book_data.dict())
+            db_book=Book(**book_data.model_dump())
             self.db.add(db_book)
             self.db.commit()
             self.db.refresh(db_book)
@@ -47,7 +47,7 @@ class BookRepository:
             if not db_book:
                 return None
             
-            update_data=book_data.dict(exclude_unset=True)
+            update_data=book_data.model_dump(exclude_unset=True)
             for field,value in update_data.items():
                 setattr(db_book,field,value)
             self.db.commit()
