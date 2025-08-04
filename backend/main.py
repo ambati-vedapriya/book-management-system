@@ -4,10 +4,10 @@ from sqlalchemy.orm import Session
 import uvicorn
 
 from app.config.database import create_tables, get_db
-from app.config.logging_config import setup_logging
-from app.routes import book_router, user_router
+from app.config.logging import setup_logging
+from app.routes import book, user
 from app.exceptions import setup_exception_handlers
-from app.services.user_service import UserService
+from app.services.user import UserService
 from app.schemas.user import UserCreate
 from app.models.user import UserRole
 import logging
@@ -35,8 +35,8 @@ app.add_middleware(
 setup_exception_handlers(app)
 
 # Include routers
-app.include_router(book_router, prefix="/api/v1")
-app.include_router(user_router, prefix="/api/v1")
+app.include_router(book.router, prefix="/api/v1")
+app.include_router(user.router, prefix="/api/v1")
 
 @app.on_event("startup")
 async def startup_event():

@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.config.database import get_db
-from app.services.book_service import BookService
+from app.services.book import BookService
 from app.schemas.book import BookCreate, BookUpdate, BookResponse
-from app.utils.auth_utils import require_admin, require_user
+from app.utils.auth import require_admin, require_user
 from app.models.user import User
 from app.exceptions.custom_exceptions import BookNotFoundError
 import logging
@@ -20,7 +20,6 @@ def create_book(
         current_user :User =Depends(require_admin)):
         
     logger.info(f"Admin {current_user.username} creating new book: {book_data.title}")
-
     book_service=BookService(db)
     return book_service.create_book(book_data)
 
@@ -47,7 +46,6 @@ def get_book(
     
     if not book:
         raise BookNotFoundError(book_id)
-    
     return book
 
 
@@ -65,8 +63,8 @@ def update_book(
     
     if not updated_book:
         raise BookNotFoundError(book_id)
-    
     return updated_book
+
 
 @router.delete("/{book_id}", status_code=204)
 def delete_book(

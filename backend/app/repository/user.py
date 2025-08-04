@@ -19,10 +19,6 @@ class UserRepository:
     def _verify_password(self, plain_password: str, hashed_password: str) -> bool:
         try:
             result = bcrypt.verify(plain_password, hashed_password)
-            if result:
-                logger.debug("UserRepository: Password verification successful")
-            else:
-                logger.debug("UserRepository: Password verification failed")
             return result
         except Exception as e:
             logger.error(f"UserRepository: Error during password verification: {str(e)}")
@@ -30,9 +26,7 @@ class UserRepository:
     
     def create_user(self, user_data: UserCreate) -> User:
         try:
-            user_dict = user_data.dict()
-            logger.debug(f"UserRepository: Creating user with username: {user_dict['username']}")
-            
+            user_dict = user_data.dict()            
             # Hash the password before storing
             user_dict['password'] = self._hash_password(user_dict['password'])
             
@@ -50,10 +44,6 @@ class UserRepository:
     def get_user_by_id(self, user_id: int) -> Optional[User]:
         try:
             user = self.db.query(User).filter(User.id == user_id).first()
-            if user:
-                logger.info(f"Retrieved user with ID: {user_id}")
-            else:
-                logger.warning(f"User with ID {user_id} not found")
             return user
         except SQLAlchemyError as e:
             logger.error(f"Error retrieving user {user_id}: {str(e)}")
@@ -62,10 +52,6 @@ class UserRepository:
     def get_user_by_username(self, username: str) -> Optional[User]:
         try:
             user = self.db.query(User).filter(User.username == username).first()
-            if user:
-                logger.info(f"Retrieved user with username: {username}")
-            else:
-                logger.warning(f"User with username {username} not found")
             return user
         except SQLAlchemyError as e:
             logger.error(f"Error retrieving user by username {username}: {str(e)}")
@@ -131,20 +117,13 @@ class UserRepository:
         """Verify user credentials for authentication"""
         try:
             user = self.get_user_by_username(username)
-            
             if not user:
                 logger.warning(f"UserRepository: User not found: {username}")
                 return None
-            
-        
-            logger.debug(f"UserRepository: Found user {username}")
-            logger.debug(f"UserRepository: Stored password hash: {user.password}")
-            
+
             if self._verify_password(password, user.password):
-                logger.info(f"UserRepository: User {username} authenticated successfully")
                 return user
             else:
-                logger.warning(f"UserRepository: Password verification failed for user {username}")
                 return None
         except SQLAlchemyError as e:
             logger.error(f"UserRepository: Error verifying credentials for user {username}: {str(e)}")

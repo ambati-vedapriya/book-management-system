@@ -3,9 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query,Header
 from sqlalchemy.orm import Session
 from typing import List
 from app.config.database import get_db
-from app.services.user_service import UserService
+from app.services.user import UserService
 from app.schemas.user import UserCreate, UserUpdate, UserResponse
-from app.utils.auth_utils import require_admin, require_user
+from app.utils.auth import require_admin, require_user
 from app.models.user import User
 from app.exceptions.custom_exceptions import AuthenticationError, UserNotFoundError, DuplicateEntryError
 import logging
@@ -21,26 +21,21 @@ def login(
     authorization: str = Header(None, alias="Authorization"),  
     db: Session = Depends(get_db)
 ):
-    """Login endpoint for user authentication"""
     
     if not authorization:
-        logger.warning("No authorization header provided")
         raise AuthenticationError("Authorization header is required")
     
     auth_service = AuthService(db)
     credentials = auth_service.decode_basic_auth(authorization)
     
     if not credentials:
-        logger.warning("Failed to decode authorization header")
         raise AuthenticationError("Invalid authorization header format")
         
-    logger.info(f"Login attempt for user: {credentials[0]}")
     
     # Authenticate user
     user = auth_service.authenticate_user(credentials[0], credentials[1])
     
     if not user:
-        logger.warning(f"Login failed for user: {credentials[0]}")
         raise AuthenticationError("Invalid username or password")
     
     logger.info(f"Login successful for user: {credentials[0]}")
@@ -69,10 +64,8 @@ def get_users(
     skip: int = Query(0, ge=0, description="Number of users to skip"),
     limit: int = Query(100, ge=1, le=1000, description="Number of users to return"),
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin)  # Only admin can list all users
+    current_user: User = Depends(require_admin)  
 ):
-    """Get all users with pagination (Admin only)"""
-    logger.info(f"Admin {current_user.username} retrieving users (skip: {skip}, limit: {limit})")
     user_service = UserService(db)
     return user_service.get_all_users(skip=skip, limit=limit)
 
@@ -81,7 +74,7 @@ def get_users(
 def get_user(
     user_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin)  # Only admin can get other users
+    current_user: User = Depends(require_admin) 
 ):
     
     user_service = UserService(db)

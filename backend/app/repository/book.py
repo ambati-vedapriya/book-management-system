@@ -21,17 +21,13 @@ class BookRepository:
 
             return db_book
         except SQLAlchemyError as e:
-            self.db.roolback()
+            self.db.rollback()
             logger.error(f"Error creating book: {str(e)}")
             raise
 
     def get_book_by_id(self,book_id:int)->Optional[Book]:
         try:
             book=self.db.query(Book).filter(Book.id == book_id).first()
-            if book:
-                logger.info(f"Retrieved book with ID: {book_id}")
-            else:
-                logger.warning(f"Book with ID {book_id} not found")
             return book
         except SQLAlchemyError as e:
             logger.error(f"Error retrieving book {book_id}: {str(e)}")
@@ -75,7 +71,7 @@ class BookRepository:
             logger.info(f"Deleted book with ID: {book_id}")
             return True
         except SQLAlchemyError as e:
-            self.db.roolback()
+            self.db.rollback()
             logger.error(f"Error deleting book {book_id}: {str(e)}")
             raise
     

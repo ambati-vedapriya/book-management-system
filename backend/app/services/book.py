@@ -2,7 +2,7 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 
 import logging
-from app.repository.book_repository import BookRepository
+from app.repository.book import BookRepository
 from app.schemas.book import BookCreate, BookResponse, BookUpdate
 
 logger=logging.getLogger("bookstore")
@@ -16,18 +16,17 @@ class BookService:
     def  create_book(self,book_data:BookCreate)-> BookResponse:
         book=self.repository.create_book(book_data)
 
-        # from_orm Converts a SQLAlchemy model instance (book) into a Pydantic model instance (BookResponse).
-        return BookResponse.from_orm(book)
+# model_validate method provided by BaseModel that takes an object (e.g., a dictionary or an ORM instance) and validates it against the Pydantic model definition.        return BookResponse.model_validate(book)
     
     def get_book(self, book_id: int) -> Optional[BookResponse]:
         book = self.repository.get_book_by_id(book_id)
         if book:
-            return BookResponse.from_orm(book)
+            return BookResponse.model_validate(book)
         return None
     
     def get_all_books(self, skip: int = 0, limit: int = 100) -> List[BookResponse]:
         books = self.repository.get_books(skip=skip, limit=limit)
-        return [BookResponse.from_orm(book) for book in books]
+        return [BookResponse.model_validate(book) for book in books]
     
 
     def update_book(self,book_id:int,book_data:BookUpdate)->Optional[BookResponse]:
@@ -37,7 +36,7 @@ class BookService:
             return None
         update_book=self.repository.update_book(book_id,book_data)
         if update_book:
-            return BookResponse.from_orm(update_book)
+            return BookResponse.model_validate(update_book)
         return None
     
     def delete_book(self,book_id:int)->bool:
